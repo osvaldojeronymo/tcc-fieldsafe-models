@@ -58,18 +58,38 @@ cd tcc-fieldsafe-rgb-ensemble
 
 # 2) Ambiente (conda recomendado)
 conda env create -f environment.yml
+
+### Scripts de treino (placeholder)
+
+- `scripts/train_yolo.py`: sumariza o dataset YOLO em `datasets/preprocessed_yolo`, calcula métricas falsas de mAP baseadas na cobertura de rótulos e registra em `tcc-fieldsafe-ensemble/docs/experiments_log.md`.
+- `scripts/train_segnet.py`: sumariza o dataset SegNet em `datasets/preprocessed_segnet`, calcula métricas falsas (mIoU/pixel acc) e registra em `tcc-fieldsafe-ensemble/docs/experiments_log.md`.
+
+Execução rápida:
+
+```
+python scripts/train_yolo.py
+python scripts/train_segnet.py
+```
+
+Use variáveis para personalizar caminhos:
+
+```
+PREPROCESSED_YOLO_ROOT="/caminho/para/preprocessed_yolo" \
+EXPERIMENTS_LOG_MD="/caminho/para/experiments_log.md" \
+python scripts/train_yolo.py
+
+PREPROCESSED_SEGNET_ROOT="/caminho/para/preprocessed_segnet" \
+EXPERIMENTS_LOG_MD="/caminho/para/experiments_log.md" \
+python scripts/train_segnet.py
+```
 conda activate tcc-fieldsafe
 
-# 3) (Opcional) ROS via Docker para extração de RGB de .bag
-docker build -t fieldsafe:ros -f docker/ros_noetic_extractor.Dockerfile .
 # Exemplo (ajuste caminhos e tópico):
 docker run --rm -it -v $PWD:/work -v /path/to/bags:/bags fieldsafe:ros   bash -lc "python3 /work/src/data/extract_rosbag.py --bag /bags/2016-10-25-11-41-21.bag --topic /camera/rgb/image_color --outdir /work/datasets/extract_114121"
 
 # 4) Preparar subset RGB (normalização + split 70/15/15)
 python -m src.data.prepare_rgb_subset --input datasets/extract_114121 --output datasets/fieldsafe_rgb_ready
 ```
-
-## Dataset
 
 - FieldSAFE (Kragh et al., 2017): https://github.com/mikkelkh/FieldSAFE  
 - **Atenção:** Não versionar dados brutos no Git. Use **DVC** (opcional) ou mantenha os dados em Google Drive:
